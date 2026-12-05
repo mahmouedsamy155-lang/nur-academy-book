@@ -70,7 +70,7 @@ function layout(ctx, blocks, width) {
     if (b.kind === 'head') {
       ctx.font = `700 32px ${AR}`
       const lines = wrap(ctx, b.text, width - 24)
-      items.push({ ...b, lines, font: `700 32px ${AR}`, lh: 50, color: C.primary, gapBefore: 34, gapAfter: 6, h: lines.length * 50 + 40 })
+      items.push({ ...b, lines, font: `700 32px ${AR}`, lh: 50, color: C.primary, gapBefore: 46, gapAfter: 8, h: lines.length * 50 + 44 })
     } else {
       const size = b.ayah ? 33 : 30
       ctx.font = `400 ${size}px ${AR}`
