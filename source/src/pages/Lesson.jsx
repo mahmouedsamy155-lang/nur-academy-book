@@ -9,7 +9,10 @@ export default function Lesson() {
   const { subjectId, lessonId } = useParams(); const { subjects, prefs, setPrefs, toggleFavorite } = useBook(); const [msg, setMsg] = useState('')
   const s = subjects.find(x => x.id === subjectId), l = s?.lessons.find(x => x.id === lessonId)
   useEffect(() => { if (s && l) setPrefs(p => ({ ...p, lastLesson: { subjectId, lessonId, title: `${s.title} > ${l.title}` } })) }, [subjectId, lessonId, s?.title, l?.title])
+  const [lz, setLz] = useState(null), [lzErr, setLzErr] = useState(false)
+  useEffect(() => { setLz(null); setLzErr(false); if (l?.lazy) fetch(import.meta.env.BASE_URL + l.lazy).then(r => r.json()).then(j => setLz(j[l.id] || [])).catch(() => setLzErr(true)) }, [l?.id, l?.lazy])
   if (!s || !l) return <NotFound />
+  const secs = l.lazy ? (lz || []) : l.sections
   const key = lessonKey(subjectId, lessonId), fav = prefs.favorites.includes(key), st = prefs.status[key] ?? 'جديد', stu = prefs.students[key] ?? blankStudent
   const idx = s.lessons.findIndex(x => x.id === lessonId)
   const story = subjectId === 'stories' ? STORIES.find(x => x.id === lessonId) : undefined
@@ -17,7 +20,7 @@ export default function Lesson() {
   const fi = list.findIndex(x => x.id === lessonId), prev = list[fi - 1], next = list[fi + 1]
   const back = story?.prophetId ? { to: `/prophets/${story.prophetId}`, label: 'قصص النبي' } : story ? { to: `/stories/${story.category}`, label: 'قصص القسم' } : { to: `/subject/${subjectId}`, label: s.title }
   const setStu = (v) => setPrefs(p => ({ ...p, students: { ...p.students, [key]: { ...stu, ...v } } }))
-  const copy = async () => { const out = [`كتاب أكاديمية نور الدين — ${s.title}`, `الدرس ${idx + 1}: ${l.title}`]; for (const x of l.sections) { out.push('', x.label); for (const p of x.paragraphs) if (p.trim()) out.push(p) } const ok = await copyText(out.join('\n')); setMsg(ok ? 'ok' : 'err'); setTimeout(() => setMsg(''), 2500) }
+  const copy = async () => { const out = [`كتاب أكاديمية نور الدين — ${s.title}`, `الدرس ${idx + 1}: ${l.title}`]; for (const x of secs) { out.push('', x.label); for (const p of x.paragraphs) if (p.trim()) out.push(p) } const ok = await copyText(out.join('\n')); setMsg(ok ? 'ok' : 'err'); setTimeout(() => setMsg(''), 2500) }
   const scale = (d) => setPrefs(p => ({ ...p, fontScale: Math.min(1.6, Math.max(.85, +(p.fontScale + d).toFixed(2))) }))
   return <Shell>
     <Crumbs items={[{ label: 'الرئيسية', to: '/' }, { label: back.label, to: back.to }, { label: l.title }]} />
@@ -41,7 +44,8 @@ export default function Lesson() {
       </div>
     </header>
     <div className={'stack' + (prefs.readingMode ? ' read' : '')} style={{ marginTop: '1.25rem', fontSize: `${prefs.fontScale}rem` }}>
-      {l.sections.map(sec => <section key={sec.label} className="sec"><h2><BookOpenCheck />{sec.label}</h2><div className="stack2">{sec.paragraphs.map((p, i) => <p key={i} className={p.includes('﴿') ? 'ayah' : ''}>{p || '—'}</p>)}</div></section>)}
+      {l.lazy && !lz && <p className="sm muted">{lzErr ? 'تعذّر تحميل الدرس. تأكد من الاتصال ثم أعد المحاولة.' : 'جارٍ تحميل الدرس…'}</p>}
+      {secs.map(sec => <section key={sec.label} className="sec"><h2><BookOpenCheck />{sec.label}</h2><div className="stack2">{sec.paragraphs.map((p, i) => <p key={i} className={p.includes('﴿') ? 'ayah' : ''}>{p || '—'}</p>)}</div></section>)}
     </div>
     <section className="card" style={{ marginTop: '1.5rem' }}><h2 className="h2 row"><NotebookPen style={{ width: '1.2rem', color: 'var(--gold)' }} /> ملاحظاتي</h2><p className="xs muted" style={{ marginTop: '.25rem' }}>خاصة بالمعلم ولا تظهر للطالب، وتُحفظ على هذا الجهاز.</p>
       <textarea className="inp" style={{ marginTop: '.75rem' }} rows={5} placeholder="اكتب ملاحظاتك على الدرس…" value={prefs.notes[key] ?? ''} onChange={e => setPrefs(p => ({ ...p, notes: { ...p.notes, [key]: e.target.value } }))} /></section>

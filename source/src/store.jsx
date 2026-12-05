@@ -49,7 +49,7 @@ export function searchBook(subjects, q) {
   return out
 }
 const isPlaceholder = (p) => !p.trim() || p.startsWith('قيد الإعداد') || p.startsWith('أن يفهم الطالب موضوع «')
-export const realChars = (l) => l.sections.reduce((n, s) => n + s.paragraphs.filter(p => !isPlaceholder(p)).join(' ').length, 0)
+export const realChars = (l) => l.lazy ? l.chars : l.sections.reduce((n, s) => n + s.paragraphs.filter(p => !isPlaceholder(p)).join(' ').length, 0)
 export const lessonStatus = (l) => { const c = realChars(l); return c === 0 ? 'عنوان فقط' : c > 2000 ? 'مكتمل' : 'مختصر' }
 
 const Ctx = createContext(null)
