@@ -3,7 +3,7 @@ import * as L from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 export const Icon = ({ name, ...p }) => { const C = L[name] || L.BookOpen; return <C {...p} /> }
-const NAV = [['/', 'الرئيسية', L.BookOpen], ['/search', 'البحث', L.Search], ['/favorites', 'المفضلة', L.Star], ['/today', 'خطة اليوم', L.CalendarCheck], ['/plans', 'الخطط', L.CalendarDays], ['/schedule', 'الخطة الذكية', L.Sparkles], ['/admin', 'لوحة التحكم', L.Settings]]
+const NAV = [['/', 'الرئيسية', L.BookOpen], ['/more', 'منوعات', L.LayoutGrid], ['/settings', 'الإعدادات', L.Settings]]
 export const Logo = ({ className, style }) => <img className={className} style={style} src={`${import.meta.env.BASE_URL}logo.png`} alt="شعار أكاديمية نور الدين" />
 function useTheme() {
   const [t, setT] = useState(() => { try { return localStorage.getItem('nur-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch { return 'light' } })
@@ -16,10 +16,11 @@ export function Shell({ children }) {
   return <>
     <header className="top"><div>
       <Link to="/" className="brand"><Logo /><span>كتاب أكاديمية نور الدين</span></Link>
+      <Link to="/search" className="themebtn" aria-label="البحث" title="البحث"><L.Search strokeWidth={1.7} /></Link>
       <button className="themebtn" onClick={toggleTheme} aria-label="تبديل الوضع الليلي" title="الوضع الليلي">{theme === 'dark' ? <L.Sun strokeWidth={1.7} /> : <L.Moon strokeWidth={1.7} />}</button>
-      <nav className="nav dnav">{[...NAV].reverse().map(([to, label, I]) => <NavLink key={to} to={to} end={to === '/'} aria-label={label} title={label}><I strokeWidth={1.7} /><em>{label}</em></NavLink>)}</nav>
+      <nav className="nav dnav">{NAV.map(([to, label, I]) => <NavLink key={to} to={to} end={to === '/'} aria-label={label} title={label}><I strokeWidth={1.7} /><em>{label}</em></NavLink>)}</nav>
     </div></header>
-    <nav className="nav mnav">{[...NAV].reverse().map(([to, label, I]) => <NavLink key={to} to={to} end={to === '/'} aria-label={label} title={label}><I strokeWidth={1.7} /><em>{label}</em></NavLink>)}</nav>
+    <nav className="nav mnav">{NAV.map(([to, label, I]) => <NavLink key={to} to={to} end={to === '/'} aria-label={label} title={label}><I strokeWidth={1.7} /><em>{label}</em></NavLink>)}</nav>
     <main className="wrap">{children}</main>
     <footer>أكاديمية نور الدين — لتعليم القرآن الكريم والعلوم الشرعية</footer>
   </>

@@ -113,3 +113,6 @@ body{transition:background-color .25s,color .25s}
 ::selection{background:color-mix(in oklab,var(--gold) 45%,transparent)}
 @media(max-width:700px){.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in oklab,var(--background) 94%,transparent)}}
 .hero img{border-radius:1.5rem}
+.hero{padding:.75rem 1rem .6rem}.hero img{width:5.5rem;height:5.5rem}.hero h1{font-size:1.35rem;margin-top:.25rem}.orn{margin-top:.6rem}
+@media(min-width:640px){.hero img{width:7rem;height:7rem}.hero h1{font-size:1.6rem}}
+a.themebtn{text-decoration:none}
