@@ -1,32 +1,35 @@
 import { Link, NavLink } from 'react-router-dom'
-import * as L from 'lucide-react'
+import { Search, LayoutGrid, Settings, ChevronRight, ArrowRight, BookOpen, ShieldCheck, Scale, BookMarked, Heart, HeartHandshake, LibraryBig, Moon, Compass, AudioLines, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-export const Icon = ({ name, ...p }) => { const C = L[name] || L.BookOpen; return <C {...p} /> }
-const NAV = [['/', 'الرئيسية', L.BookOpen], ['/more', 'منوعات', L.LayoutGrid], ['/settings', 'الإعدادات', L.Settings]]
+const ICONS = { Search, LayoutGrid, Settings, BookOpen, ShieldCheck, Scale, BookMarked, Heart, HeartHandshake, LibraryBig, Moon, Compass, AudioLines, Sparkles }
+export const Icon = ({ name, ...p }) => { const C = ICONS[name] || BookOpen; return <C {...p} /> }
 export const Logo = ({ className, style }) => <img className={className} style={style} src={`${import.meta.env.BASE_URL}logo.png`} alt="شعار أكاديمية نور الدين" />
-function useTheme() {
-  const [t, setT] = useState(() => { try { return localStorage.getItem('nur-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch { return 'light' } })
-  useEffect(() => { document.documentElement.dataset.theme = t; try { localStorage.setItem('nur-theme', t) } catch { } }, [t])
-  return [t, () => setT(x => x === 'dark' ? 'light' : 'dark')]
+function useInitTheme() {
+  useEffect(() => {
+    let t = 'light'
+    try { t = localStorage.getItem('nur-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch { }
+    document.documentElement.dataset.theme = t
+  }, [])
 }
 export function Shell({ children }) {
-  const [theme, toggleTheme] = useTheme()
+  useInitTheme()
   useEffect(() => { window.scrollTo(0, 0) }, [])
   return <>
     <header className="top"><div>
       <Link to="/" className="brand"><Logo /><span>كتاب أكاديمية نور الدين</span></Link>
-      <Link to="/search" className="themebtn" aria-label="البحث" title="البحث"><L.Search strokeWidth={1.7} /></Link>
-      <button className="themebtn" onClick={toggleTheme} aria-label="تبديل الوضع الليلي" title="الوضع الليلي">{theme === 'dark' ? <L.Sun strokeWidth={1.7} /> : <L.Moon strokeWidth={1.7} />}</button>
-      <nav className="nav dnav">{NAV.map(([to, label, I]) => <NavLink key={to} to={to} end={to === '/'} aria-label={label} title={label}><I strokeWidth={1.7} /><em>{label}</em></NavLink>)}</nav>
+      <nav className="nav" aria-label="التنقل">
+        <NavLink to="/search" aria-label="البحث" title="البحث"><Search strokeWidth={1.6} /></NavLink>
+        <NavLink to="/more" aria-label="منوعات" title="منوعات"><LayoutGrid strokeWidth={1.6} /></NavLink>
+        <NavLink to="/settings" aria-label="الإعدادات" title="الإعدادات"><Settings strokeWidth={1.6} /></NavLink>
+      </nav>
     </div></header>
-    <nav className="nav mnav">{NAV.map(([to, label, I]) => <NavLink key={to} to={to} end={to === '/'} aria-label={label} title={label}><I strokeWidth={1.7} /><em>{label}</em></NavLink>)}</nav>
     <main className="wrap">{children}</main>
     <footer>أكاديمية نور الدين — لتعليم القرآن الكريم والعلوم الشرعية</footer>
   </>
 }
-export const Crumbs = ({ items }) => <nav className="crumbs" aria-label="مسار التنقل">{items.map((it, i) => <span key={i} className="row" style={{ gap: '.25rem', flexWrap: 'nowrap' }}>{i > 0 && <L.ChevronRight />}{it.to ? <Link to={it.to}>{it.label}</Link> : <span className="cur">{it.label}</span>}</span>)}</nav>
-export const Back = ({ to, children }) => <Link to={to} className="back"><L.ArrowRight />{children}</Link>
+export const Crumbs = ({ items }) => <nav className="crumbs" aria-label="مسار التنقل">{items.map((it, i) => <span key={i} className="row" style={{ gap: '.25rem', flexWrap: 'nowrap' }}>{i > 0 && <ChevronRight />}{it.to ? <Link to={it.to}>{it.label}</Link> : <span className="cur">{it.label}</span>}</span>)}</nav>
+export const Back = ({ to, children }) => <Link to={to} className="back"><ArrowRight />{children}</Link>
 export const Switch = ({ checked, onChange, label }) => <button type="button" role="switch" aria-checked={checked} aria-label={label} className={'sw' + (checked ? ' on' : '')} onClick={() => onChange(!checked)} />
 export async function copyText(t) {
   try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(t); return true }

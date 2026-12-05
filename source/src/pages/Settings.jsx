@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react'
-import { Sun, Moon, Download, Upload, LogIn, LogOut, Trash2, Share2 } from 'lucide-react'
+import { Sun, Moon, Layers, Download, Upload, LogIn, LogOut, Trash2, Share2 } from 'lucide-react'
 import { Shell } from '../ui'
 import { useBook, KEY } from '../store'
 const ACC = 'nur-account'
@@ -31,6 +31,7 @@ export default function Settings() {
       <div className="row" style={{ marginTop: '.75rem' }}>
         <button className={'btn ' + (theme === 'light' ? '' : 'out')} onClick={() => applyTheme('light')}><Sun /> الوضع العادي</button>
         <button className={'btn ' + (theme === 'dark' ? '' : 'out')} onClick={() => applyTheme('dark')}><Moon /> الوضع الليلي</button>
+        <button className={'btn ' + (theme === 'glass' ? '' : 'out')} onClick={() => applyTheme('glass')}><Layers /> الوضع الزجاجي</button>
       </div>
     </section>
     <section className="card" style={{ marginTop: '1rem' }}>

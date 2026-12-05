@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Minus, Plus, Star, Copy, BookOpenCheck, NotebookPen, UserRound } from 'lucide-react'
 import { Shell, Crumbs, Back, Switch, copyText, NotFound } from '../ui'
-import { useBook, lessonKey, STORIES, LEVELS } from '../store'
+import { useBook, lessonKey, STORIES, LEVELS, getSections, loadSubjectContent } from '../store'
 const STATUSES = ['جديد', 'قيد الشرح', 'تم الشرح', 'يحتاج مراجعة']
 const blankStudent = { studentName: '', level: '', taught: false, understanding: 3, needsReview: false, notes: '' }
 export default function Lesson() {
@@ -10,9 +10,16 @@ export default function Lesson() {
   const s = subjects.find(x => x.id === subjectId), l = s?.lessons.find(x => x.id === lessonId)
   useEffect(() => { if (s && l) setPrefs(p => ({ ...p, lastLesson: { subjectId, lessonId, title: `${s.title} > ${l.title}` } })) }, [subjectId, lessonId, s?.title, l?.title])
   const [lz, setLz] = useState(null), [lzErr, setLzErr] = useState(false)
-  useEffect(() => { setLz(null); setLzErr(false); if (l?.lazy) fetch(import.meta.env.BASE_URL + l.lazy).then(r => r.json()).then(j => setLz(j[l.id] || [])).catch(() => setLzErr(true)) }, [l?.id, l?.lazy])
+  useEffect(() => {
+    setLz(null); setLzErr(false); if (!l) return
+    if (l.lazy) { fetch(import.meta.env.BASE_URL + l.lazy).then(r => r.json()).then(j => setLz(j[l.id] || [])).catch(() => setLzErr(true)); return }
+    if (l.sections) { setLz(l.sections); return }
+    const cached = getSections(subjectId, lessonId)
+    if (cached) { setLz(cached); return }
+    loadSubjectContent(subjectId).then(c => setLz(c[l.id] || [])).catch(() => setLzErr(true))
+  }, [subjectId, lessonId, l?.id, l?.lazy, l?.sections])
   if (!s || !l) return <NotFound />
-  const secs = l.lazy ? (lz || []) : l.sections
+  const secs = lz || []
   const key = lessonKey(subjectId, lessonId), fav = prefs.favorites.includes(key), st = prefs.status[key] ?? 'جديد', stu = prefs.students[key] ?? blankStudent
   const idx = s.lessons.findIndex(x => x.id === lessonId)
   const story = subjectId === 'stories' ? STORIES.find(x => x.id === lessonId) : undefined
@@ -44,7 +51,7 @@ export default function Lesson() {
       </div>
     </header>
     <div className={'stack' + (prefs.readingMode ? ' read' : '')} style={{ marginTop: '1.25rem', fontSize: `${prefs.fontScale}rem` }}>
-      {l.lazy && !lz && <p className="sm muted">{lzErr ? 'تعذّر تحميل الدرس. تأكد من الاتصال ثم أعد المحاولة.' : 'جارٍ تحميل الدرس…'}</p>}
+      {!lz && <p className="sm muted">{lzErr ? 'تعذّر تحميل الدرس. تأكد من الاتصال ثم أعد المحاولة.' : 'جارٍ تحميل الدرس…'}</p>}
       {secs.map(sec => <section key={sec.label} className="sec"><h2><BookOpenCheck />{sec.label}</h2><div className="stack2">{sec.paragraphs.map((p, i) => <p key={i} className={p.includes('﴿') ? 'ayah' : ''}>{p || '—'}</p>)}</div></section>)}
     </div>
     <section className="card" style={{ marginTop: '1.5rem' }}><h2 className="h2 row"><NotebookPen style={{ width: '1.2rem', color: 'var(--gold)' }} /> ملاحظاتي</h2><p className="xs muted" style={{ marginTop: '.25rem' }}>خاصة بالمعلم ولا تظهر للطالب، وتُحفظ على هذا الجهاز.</p>

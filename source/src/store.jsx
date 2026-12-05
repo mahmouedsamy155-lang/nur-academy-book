@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react'
-import lib from './data/library.json'
+import lib from './data/index.json'
 
 export const KEY = 'noor-aldeen-book-v1'
 export const LEVELS = ['مبتدئ', 'متوسط', 'متقدم']
@@ -9,6 +9,26 @@ export const PROPHETS = lib.prophets
 export const STORIES = lib.stories
 export const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
 export const lessonKey = (s, l) => `${s}/${l}`
+// ---- lesson content: fetched on demand (index carries titles only) ----
+const BASE = import.meta.env.BASE_URL
+const contentCache = new Map()
+const contentListeners = new Set()
+const notify = () => contentListeners.forEach(f => f())
+export const getSections = (subjectId, lessonId) => contentCache.get(subjectId)?.[lessonId]
+export function loadSubjectContent(subjectId) {
+  const hit = contentCache.get(subjectId)
+  if (hit) return Promise.resolve(hit)
+  const meta = lib.subjects.find(s => s.id === subjectId)
+  if (!meta || !meta.hasContent) { contentCache.set(subjectId, {}); return Promise.resolve({}) }
+  return fetch(`${BASE}lib/${subjectId}.json`).then(r => { if (!r.ok) throw new Error('load') ; return r.json() })
+    .then(j => { contentCache.set(subjectId, j); notify(); return j })
+}
+export const loadAllContent = () => Promise.all(lib.subjects.filter(s => s.hasContent).map(s => loadSubjectContent(s.id).catch(() => null)))
+export function useContentTick() {
+  const [, set] = useState(0)
+  useEffect(() => { const f = () => set(v => v + 1); contentListeners.add(f); return () => { contentListeners.delete(f) } }, [])
+}
+
 export const uid = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 export const todayStr = () => { const e = new Date(); return `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, '0')}-${String(e.getDate()).padStart(2, '0')}` }
 export const dayName = (d) => DAYS[new Date(`${d}T00:00:00`).getDay()] ?? ''
@@ -42,14 +62,15 @@ export function searchBook(subjects, q) {
   const out = []
   for (const s of subjects) for (const l of s.lessons) {
     const hit = l.title.includes(n) || s.title.includes(n); let snippet
-    if (!hit) for (const sec of l.sections) { const p = sec.paragraphs.find(x => x.includes(n)); if (p) { const i = Math.max(0, p.indexOf(n) - 40); snippet = `${sec.label}: ${p.slice(i, i + 160)}…`; break } }
+    const secs = l.sections || getSections(s.id, l.id) || []
+    if (!hit) for (const sec of secs) { const p = sec.paragraphs.find(x => x.includes(n)); if (p) { const i = Math.max(0, p.indexOf(n) - 40); snippet = `${sec.label}: ${p.slice(i, i + 160)}…`; break } }
     if (hit || snippet) out.push({ subjectId: s.id, subjectTitle: s.title, lessonId: l.id, lessonTitle: l.title, path: `${s.title} > ${l.title}`, snippet })
     if (out.length > 60) return out
   }
   return out
 }
 const isPlaceholder = (p) => !p.trim() || p.startsWith('قيد الإعداد') || p.startsWith('أن يفهم الطالب موضوع «')
-export const realChars = (l) => l.lazy ? l.chars : l.sections.reduce((n, s) => n + s.paragraphs.filter(p => !isPlaceholder(p)).join(' ').length, 0)
+export const realChars = (l) => (l.lazy || !l.sections) ? (l.chars ?? 0) : l.sections.reduce((n, s) => n + s.paragraphs.filter(p => !isPlaceholder(p)).join(' ').length, 0)
 export const lessonStatus = (l) => { const c = realChars(l); return c === 0 ? 'عنوان فقط' : c > 2000 ? 'مكتمل' : 'مختصر' }
 
 const Ctx = createContext(null)

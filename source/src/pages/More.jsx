@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import * as L from 'lucide-react'
+import { Star, CalendarCheck, CalendarDays, Sparkles, Library, ClipboardList, PenSquare } from 'lucide-react'
 import { Shell } from '../ui'
-const ITEMS = [['/favorites', 'المفضلة', L.Star], ['/today', 'خطة اليوم', L.CalendarCheck], ['/plans', 'الخطط', L.CalendarDays], ['/schedule', 'الخطة الذكية', L.Sparkles], ['/sources', 'المراجع', L.Library], ['/report', 'تقرير المحتوى', L.ClipboardList], ['/admin', 'لوحة التحكم', L.PenSquare]]
+const ITEMS = [['/favorites', 'المفضلة', Star], ['/today', 'خطة اليوم', CalendarCheck], ['/plans', 'الخطط', CalendarDays], ['/schedule', 'الخطة الذكية', Sparkles], ['/sources', 'المراجع', Library], ['/report', 'تقرير المحتوى', ClipboardList], ['/admin', 'لوحة التحكم', PenSquare]]
 export default function More() {
   return <Shell>
     <h1 className="h1">منوعات</h1>

@@ -1,15 +1,19 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Search as SearchIcon, Star, ArrowLeft, BookOpen } from 'lucide-react'
 import { Shell, Crumbs, Back, NotFound } from '../ui'
-import { useBook, searchBook, lessonKey, STORIES, STORY_CATS, PROPHETS, lessonStatus, realChars } from '../store'
+import { useEffect, useState } from 'react'
+import { useBook, searchBook, lessonKey, STORIES, STORY_CATS, PROPHETS, lessonStatus, realChars, loadAllContent, useContentTick } from '../store'
 import { LessonList } from './lists'
 
 export function Search() {
-  const [sp, setSp] = useSearchParams(); const q = sp.get('q') ?? ''; const { subjects } = useBook(); const res = searchBook(subjects, q)
+  const [sp, setSp] = useSearchParams(); const q = sp.get('q') ?? ''; const { subjects } = useBook(); useContentTick()
+  const [ready, setReady] = useState(false)
+  useEffect(() => { let on = true; loadAllContent().then(() => { if (on) setReady(true) }); return () => { on = false } }, [])
+  const res = searchBook(subjects, q)
   return <Shell><h1 className="h1">البحث</h1>
     <div style={{ position: 'relative', marginTop: '1rem' }}><SearchIcon style={{ position: 'absolute', insetInlineEnd: '.8rem', top: '50%', transform: 'translateY(-50%)', width: '1rem', color: 'var(--muted-fg)' }} />
       <input autoFocus className="inp big-search" value={q} onChange={e => setSp({ q: e.target.value }, { replace: true })} placeholder="مثال: الإقلاب، الصدق، أذكار الصباح…" /></div>
-    {q.trim().length < 2 ? <p className="sm muted" style={{ marginTop: '1.5rem' }}>اكتب حرفين على الأقل لبدء البحث.</p> : res.length === 0 ? <p className="sm muted" style={{ marginTop: '1.5rem' }}>لا توجد نتائج مطابقة.</p> :
+    {q.trim().length < 2 ? <p className="sm muted" style={{ marginTop: '1.5rem' }}>اكتب حرفين على الأقل لبدء البحث.</p> : res.length === 0 ? <p className="sm muted" style={{ marginTop: '1.5rem' }}>{ready ? 'لا توجد نتائج مطابقة.' : 'جارٍ تحميل فهرس البحث…'}</p> :
       <ul className="stack" style={{ marginTop: '1.25rem' }}>{res.map(r => <li key={r.subjectId + r.lessonId}><Link className="card" style={{ display: 'block', padding: '1rem', borderRadius: '1.1rem' }} to={`/lesson/${r.subjectId}/${r.lessonId}`}><p className="xs muted">{r.path}</p><p className="h3" style={{ marginTop: '.15rem' }}>{r.lessonTitle}</p>{r.snippet && <p className="sm muted" style={{ marginTop: '.25rem', lineHeight: 1.9 }}>{r.snippet}</p>}</Link></li>)}</ul>}
   </Shell>
 }
