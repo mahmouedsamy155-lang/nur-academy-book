@@ -71,3 +71,45 @@ table{width:100%;border-collapse:collapse;font-size:.8rem}th,td{text-align:start
 .scard{position:relative;overflow:hidden;border-radius:1.5rem;border:1px solid var(--border);background:var(--card);box-shadow:var(--shadow-soft)}.scard img{width:100%;height:9rem;object-fit:cover}.scard .b{padding:1rem}
 .qicon{display:grid;place-items:center;height:9rem;background:var(--secondary);color:var(--primary)}.qicon svg{width:3rem;height:3rem}
 @media print{.top,.noprint,footer{display:none}}
+
+/* ---- modern layer ---- */
+:root{--glass:color-mix(in oklab,var(--card) 78%,transparent)}
+html[data-theme=dark]{--background:oklch(20% .02 160);--foreground:oklch(93% .015 90);--card:oklch(25% .025 160);--primary:oklch(78% .09 155);--primary-fg:oklch(20% .03 160);--secondary:oklch(30% .03 160);--muted-fg:oklch(72% .02 130);--border:oklch(34% .03 160);--beige:oklch(27% .025 160);--gold:oklch(80% .1 85);--gold-soft:oklch(40% .06 88);--shadow-soft:0 12px 30px -16px #000a;color-scheme:dark}
+html[data-theme=dark] body{background-image:radial-gradient(circle at 15% -10%,oklch(35% .06 160/.5),#0000 50%),radial-gradient(circle at 90% 0,oklch(40% .06 85/.25),#0000 45%)}
+html[data-theme=dark] .ltile.taught{background:oklch(30% .05 155)}
+html[data-theme=dark] .hero img,html[data-theme=dark] .brand img{filter:drop-shadow(0 0 14px oklch(80% .1 85/.35))}
+body{transition:background-color .25s,color .25s}
+.wrap{animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.wrap{animation:none}*{transition:none!important}}
+.top{background:var(--glass);backdrop-filter:blur(14px) saturate(1.4)}
+.themebtn{border:0;background:transparent;color:var(--muted-fg);padding:.5rem;border-radius:.75rem;cursor:pointer;display:grid;place-items:center}
+.themebtn:hover{background:var(--secondary);color:var(--primary)}.themebtn svg{width:1.2rem;height:1.2rem}
+.top>div{grid-template-columns:minmax(0,1fr) auto auto}
+.nav em{display:none;font-style:normal}
+@media(min-width:701px){.mnav{display:none!important}}
+@media(max-width:700px){
+  .dnav{display:none!important}
+  .nav{position:fixed;inset-inline:.6rem;bottom:.6rem;z-index:40;justify-content:space-around;gap:0;padding:.35rem;border-radius:1.4rem;background:var(--glass);backdrop-filter:blur(16px) saturate(1.5);border:1px solid var(--border);box-shadow:0 12px 32px -12px #0006}
+  .nav a{flex:1;padding:.35rem .1rem;gap:.1rem;border-radius:1rem}
+  .nav em{display:block;font-size:.55rem;white-space:nowrap}
+  .nav a.active{background:var(--primary);color:var(--primary-fg)}
+  .wrap{padding-bottom:6.5rem}footer{padding-bottom:5rem}
+}
+.hero{position:relative;padding:1.5rem 1rem 1rem;border-radius:2rem;background:linear-gradient(160deg,color-mix(in oklab,var(--secondary) 80%,transparent),transparent 70%)}
+.hero h1{background:linear-gradient(90deg,var(--primary),color-mix(in oklab,var(--gold) 70%,var(--primary)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tile{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--card),color-mix(in oklab,var(--secondary) 45%,var(--card)))}
+.tile svg{padding:.55rem;box-sizing:content-box;border-radius:1rem;background:color-mix(in oklab,var(--primary) 10%,transparent)}
+.tile::after{content:"";position:absolute;inset-inline:25%;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:.25s}
+.tile:hover::after,.tile:focus-visible::after{opacity:1}
+.tile:hover,.ltile:hover,.glist a:hover,.scard:hover{box-shadow:0 18px 34px -18px color-mix(in oklab,var(--primary) 55%,transparent)}
+.ltile,.glist a,.scard,.btn,.chip{transition:transform .2s,box-shadow .2s,border-color .2s,background .2s}
+.ltile:hover,.glist a:hover,.scard:hover{transform:translateY(-2px)}.btn:active,.tile:active,.ltile:active{transform:scale(.97)}
+.ltile .n{background:linear-gradient(135deg,var(--gold-soft),var(--secondary));font-weight:700}
+.card,.sec{backdrop-filter:blur(2px)}
+.sec h2{padding-bottom:.4rem;border-bottom:1px dashed color-mix(in oklab,var(--gold) 45%,transparent)}
+.btn:not(.sec):not(.ghost):not(.out):not(.danger){background:linear-gradient(135deg,var(--primary),color-mix(in oklab,var(--primary) 70%,black))}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+::selection{background:color-mix(in oklab,var(--gold) 45%,transparent)}
+@media(max-width:700px){.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in oklab,var(--background) 94%,transparent)}}
+.hero img{border-radius:1.5rem}
