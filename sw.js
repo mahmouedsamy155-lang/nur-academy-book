@@ -1,4 +1,7 @@
-const C='nur-v11';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./manifest.webmanifest','./icon-192.png'])))});
+const C='nur-v12';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./manifest.webmanifest','./icon-192.png'])).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./'))))});
+self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||!q.url.startsWith(self.location.origin))return;
+e.respondWith(new Promise(res=>{let done=false;const fb=()=>caches.match(q).then(m=>m||(q.mode==='navigate'?caches.match('./'):undefined)).then(m=>{if(!done&&m){done=true;res(m)}});
+const t=setTimeout(fb,4000);
+fetch(q).then(r=>{clearTimeout(t);if(r&&r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(q,cp))}if(!done){done=true;res(r)}}).catch(()=>{clearTimeout(t);fb().then(()=>{if(!done){done=true;res(Response.error())}})})}))});
