@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from 'react'
 import { Sun, Moon, Layers, Download, Upload, LogIn, LogOut, Trash2, Share2 } from 'lucide-react'
-import { Shell } from '../ui'
+import { Shell, Crumbs } from '../ui'
 import { useBook, KEY } from '../store'
 const ACC = 'nur-account'
 const cid = () => (window.NUR_CONFIG && window.NUR_CONFIG.googleClientId) || ''
@@ -25,6 +25,7 @@ export default function Settings() {
   }, [acc])
   const logout = () => { localStorage.removeItem(ACC); setAcc(null); window.google?.accounts?.id?.disableAutoSelect?.() }
   return <Shell>
+    <Crumbs items={[{ label: 'الرئيسية', to: '/' }, { label: 'الإعدادات' }]} />
     <h1 className="h1">الإعدادات</h1>
     <section className="card" style={{ marginTop: '1.25rem' }}>
       <h2 className="h2" style={{ fontSize: '1.1rem' }}>المظهر</h2>

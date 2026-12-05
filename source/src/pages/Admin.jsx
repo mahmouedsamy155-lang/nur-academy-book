@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Plus, Trash2, ArrowUp, ArrowDown, X } from 'lucide-react'
-import { Shell } from '../ui'
+import { Shell, Crumbs } from '../ui'
 import { useBook, uid, blankLesson, lessonKey, LEVELS } from '../store'
 
 export default function Admin() {
@@ -25,6 +25,7 @@ export default function Admin() {
   }
 
   return <Shell>
+    <Crumbs items={[{ label: 'الرئيسية', to: '/' }, { label: 'لوحة التحكم' }]} />
     <h1 className="h1">لوحة التحكم</h1>
     <p className="sm muted" style={{ marginTop: '.5rem' }}>كل التعديلات تُحفظ على هذا الجهاز ويعمل الكتاب بدون إنترنت، ويمكن مزامنتها مستقبلًا.</p>
 

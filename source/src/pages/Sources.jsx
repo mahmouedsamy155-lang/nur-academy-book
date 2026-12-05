@@ -1,4 +1,4 @@
-import { Shell } from '../ui'
+import { Shell, Crumbs } from '../ui'
 const G = [
   ['التفسير', ['«التفسير الميسر» (مجمع الملك فهد لطباعة المصحف الشريف)', '«المختصر في تفسير القرآن الكريم» (مركز تفسير للدراسات القرآنية)', '«تيسير الكريم الرحمن في تفسير كلام المنان» لعبد الرحمن بن ناصر السعدي', 'نص الآيات بالرسم العثماني برواية حفص عن عاصم']],
   ['العقيدة', ['«العقيدة الواسطية» لابن تيمية', '«الأصول الثلاثة» و«كتاب التوحيد» لمحمد بن عبد الوهاب', '«شرح العقيدة الطحاوية» لابن أبي العز']],
@@ -8,6 +8,7 @@ const G = [
 ]
 export default function Sources() {
   return <Shell>
+    <Crumbs items={[{ label: 'الرئيسية', to: '/' }, { label: 'المراجع' }]} />
     <h1 className="h1">المراجع</h1>
     <p className="sm muted" style={{ marginTop: '.5rem', lineHeight: 2 }}>المحتوى مأخوذ من كتب أهل العلم المعتبرة. ينبغي مراجعته على أهل العلم قبل الاعتماد عليه في التدريس.</p>
     {G.map(([t, a]) => <section key={t} style={{ marginTop: '1.5rem' }}><h2 className="h2">{t}</h2><ul className="stack2" style={{ marginTop: '.5rem', paddingInlineStart: '1.1rem', lineHeight: 2 }}>{a.map(x => <li key={x}>{x}</li>)}</ul></section>)}

@@ -10,7 +10,8 @@ export function Search() {
   const [ready, setReady] = useState(false)
   useEffect(() => { let on = true; loadAllContent().then(() => { if (on) setReady(true) }); return () => { on = false } }, [])
   const res = searchBook(subjects, q)
-  return <Shell><h1 className="h1">البحث</h1>
+  return <Shell><Crumbs items={[{ label: 'الرئيسية', to: '/' }, { label: 'البحث' }]} />
+    <h1 className="h1">البحث</h1>
     <div style={{ position: 'relative', marginTop: '1rem' }}><SearchIcon style={{ position: 'absolute', insetInlineEnd: '.8rem', top: '50%', transform: 'translateY(-50%)', width: '1rem', color: 'var(--muted-fg)' }} />
       <input autoFocus className="inp big-search" value={q} onChange={e => setSp({ q: e.target.value }, { replace: true })} placeholder="مثال: الإقلاب، الصدق، أذكار الصباح…" /></div>
     {q.trim().length < 2 ? <p className="sm muted" style={{ marginTop: '1.5rem' }}>اكتب حرفين على الأقل لبدء البحث.</p> : res.length === 0 ? <p className="sm muted" style={{ marginTop: '1.5rem' }}>{ready ? 'لا توجد نتائج مطابقة.' : 'جارٍ تحميل فهرس البحث…'}</p> :
@@ -32,10 +33,7 @@ export function StoryCategory() {
   const ls = subjects.find(s => s.id === 'stories')?.lessons ?? [], mine = STORIES.filter(s => s.category === cat.id)
   return <Shell><Crumbs items={[{ label: 'الرئيسية', to: '/' }, { label: 'القصص الإسلامية', to: '/subject/stories' }, { label: cat.title }]} />
     <Back to="/subject/stories">القصص الإسلامية</Back><h1 className="h1" style={{ marginTop: '.5rem' }}>{cat.title}</h1>
-    {cat.id === 'prophets' ? <ol className="stack2" style={{ marginTop: '1rem' }}>{PROPHETS.map(([id, name], i) => <li key={id} className="card row between" style={{ padding: '1rem' }}>
-      <BookOpen style={{ color: 'var(--gold)', flexShrink: 0 }} />
-      <div className="row" style={{ flex: 1 }}><span className="badge" style={{ borderRadius: '50%', width: '2rem', height: '2rem', justifyContent: 'center', alignItems: 'center' }}>{i + 1}</span><div><h2 className="h3">{name}</h2><p className="xs muted">{mine.filter(t => t.prophetId === id && ls.some(l => l.id === t.id)).length} قصة</p></div></div>
-      <Link className="btn sec" to={`/prophets/${id}`}>قصص النبي <ArrowLeft /></Link></li>)}</ol>
+    {cat.id === 'prophets' ? <div className="cards3" style={{ marginTop: '1rem' }}>{PROPHETS.map(([id, name]) => { const n = mine.filter(t => t.prophetId === id && ls.some(l => l.id === t.id)).length; return <Link key={id} className="pcard" to={`/prophets/${id}`}><b>{name}</b><small>{n} قصة</small></Link> })}</div>
       : <LessonList subjectId="stories" lessons={ls.filter(l => mine.some(t => t.id === l.id))} />}
   </Shell>
 }

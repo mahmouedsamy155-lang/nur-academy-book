@@ -10,11 +10,12 @@ export function LessonTiles({ subjectId, lessons }) {
 }
 export function StoryLibrary() {
   const { subjects } = useBook(); const ls = subjects.find(s => s.id === 'stories')?.lessons ?? []
-  return <div className="grid2" style={{ marginTop: '1.25rem' }}>{STORY_CATS.map(c => <article key={c.id} className="scard">
-    {c.id === 'quran' ? <div className="qicon"><Icon name="BookOpen" /></div> : <img src={`${import.meta.env.BASE_URL}${c.id === 'prophets' ? 'stories-prophets' : 'stories-islamic'}.jpg`} alt="" />}
-    <div className="b stack2"><h2 className="h2">{c.title}</h2><p className="sm muted">{STORIES.filter(s => s.category === c.id && ls.some(l => l.id === s.id)).length} قصة</p><Link to={`/stories/${c.id}`} className="btn sec">فتح القسم <ArrowLeft /></Link></div>
-  </article>)}</div>
+  return <div className="cards3" style={{ marginTop: '1.25rem' }}>{STORY_CATS.map(c => <Link key={c.id} to={`/stories/${c.id}`} className="scard flat">
+    <span className="sicon"><Icon name={c.id === 'quran' ? 'BookOpen' : c.id === 'prophets' ? 'Sparkles' : 'LibraryBig'} /></span>
+    <b>{c.title}</b><small>{STORIES.filter(s => s.category === c.id && ls.some(l => l.id === s.id)).length} قصة</small>
+  </Link>)}</div>
 }
+
 export default function Subject() {
   const { subjectId } = useParams(); const [sp] = useSearchParams(); const { subjects } = useBook(); const [msg, setMsg] = useState('')
   const s = subjects.find(x => x.id === subjectId); if (!s) return <NotFound />

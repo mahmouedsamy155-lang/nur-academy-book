@@ -25,12 +25,13 @@ export default function Lesson() {
   const story = subjectId === 'stories' ? STORIES.find(x => x.id === lessonId) : undefined
   const list = story ? s.lessons.filter(x => { const t = STORIES.find(y => y.id === x.id); return t?.category === story.category && (story.category !== 'prophets' || t.prophetId === story.prophetId) }) : s.lessons
   const fi = list.findIndex(x => x.id === lessonId), prev = list[fi - 1], next = list[fi + 1]
-  const back = story?.prophetId ? { to: `/prophets/${story.prophetId}`, label: 'قصص النبي' } : story ? { to: `/stories/${story.category}`, label: 'قصص القسم' } : { to: `/subject/${subjectId}`, label: s.title }
+  const grp = (s.groups ?? []).find(g => g.lessonIds.includes(lessonId))
+  const back = story?.prophetId ? { to: `/prophets/${story.prophetId}`, label: 'قصص النبي' } : story ? { to: `/stories/${story.category}`, label: 'قصص القسم' } : grp ? { to: `/subject/${subjectId}?group=${grp.id}`, label: grp.title } : { to: `/subject/${subjectId}`, label: s.title }
   const setStu = (v) => setPrefs(p => ({ ...p, students: { ...p.students, [key]: { ...stu, ...v } } }))
   const copy = async () => { const out = [`كتاب أكاديمية نور الدين — ${s.title}`, `الدرس ${idx + 1}: ${l.title}`]; for (const x of secs) { out.push('', x.label); for (const p of x.paragraphs) if (p.trim()) out.push(p) } const ok = await copyText(out.join('\n')); setMsg(ok ? 'ok' : 'err'); setTimeout(() => setMsg(''), 2500) }
   const scale = (d) => setPrefs(p => ({ ...p, fontScale: Math.min(1.6, Math.max(.85, +(p.fontScale + d).toFixed(2))) }))
   return <Shell>
-    <Crumbs items={[{ label: 'الرئيسية', to: '/' }, { label: back.label, to: back.to }, { label: l.title }]} />
+    <Crumbs items={[{ label: 'الرئيسية', to: '/' }, ...(story ? [] : [{ label: s.title, to: grp ? `/subject/${subjectId}` : undefined }]), { label: back.label, to: grp ? undefined : back.to }, { label: l.title }]} />
     <div className="row between" style={{ marginTop: '.75rem' }}>
       <Back to={back.to}>{back.label}</Back>
       <div className="row" style={{ gap: '.15rem' }}>
@@ -39,21 +40,24 @@ export default function Lesson() {
         <button className="btn ghost ic" aria-label={fav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'} onClick={() => toggleFavorite(key)}><Star style={fav ? { fill: 'var(--gold)', color: 'var(--gold)' } : undefined} /></button>
       </div>
     </div>
-    <header className="card gold" style={{ marginTop: '1rem' }}>
+    <header className="card gold lesson-head">
       <p className="xs muted">{s.title} — الدرس {idx + 1}</p>
-      <h1 className="h1" style={{ marginTop: '.25rem' }}>{l.title}</h1>
-      <div className="row" style={{ marginTop: '.75rem' }}><span className="badge">{l.level}</span>{STATUSES.map(x => <button key={x} className={'chip' + (x === st ? ' on' : '')} onClick={() => setPrefs(p => ({ ...p, status: { ...p.status, [key]: x } }))}>{x}</button>)}</div>
-      <div className="row" style={{ marginTop: '1rem', gap: '.75rem' }}>
-        <label className="row sm muted"><Switch checked={prefs.readingMode} onChange={v => setPrefs(p => ({ ...p, readingMode: v }))} label="وضع القراءة المريح" /> وضع القراءة المريح</label>
-        <button className="btn out sm" onClick={copy}><Copy /> نسخ الدرس</button>
-        {msg && <span role="status" className="xs" style={{ color: 'var(--primary)' }}>{msg === 'ok' ? 'تم نسخ الدرس بنجاح' : 'تعذّر نسخ الدرس'}</span>}
-        {next && <Link to={`/lesson/${subjectId}/${next.id}`} className="btn">{story ? 'القصة التالية' : 'الدرس التالي'}</Link>}
-      </div>
+      <h1 className="h1 lesson-title">{l.title}</h1>
     </header>
+    <nav className="pn nav-top">{prev ? <Link to={`/lesson/${subjectId}/${prev.id}`} className="btn sec">{story ? 'القصة السابقة' : 'الدرس السابق'}</Link> : <span />}{next ? <Link to={`/lesson/${subjectId}/${next.id}`} className="btn">{story ? 'القصة التالية' : 'الدرس التالي'}</Link> : <span />}</nav>
     <div className={'stack' + (prefs.readingMode ? ' read' : '')} style={{ marginTop: '1.25rem', fontSize: `${prefs.fontScale}rem` }}>
       {!lz && <p className="sm muted">{lzErr ? 'تعذّر تحميل الدرس. تأكد من الاتصال ثم أعد المحاولة.' : 'جارٍ تحميل الدرس…'}</p>}
       {secs.map(sec => <section key={sec.label} className="sec"><h2><BookOpenCheck />{sec.label}</h2><div className="stack2">{sec.paragraphs.map((p, i) => <p key={i} className={p.includes('﴿') ? 'ayah' : ''}>{p || '—'}</p>)}</div></section>)}
     </div>
+    <div className="row lesson-tools">
+      <label className="row sm muted"><Switch checked={prefs.readingMode} onChange={v => setPrefs(p => ({ ...p, readingMode: v }))} label="وضع القراءة المريح" /> وضع القراءة المريح</label>
+      <button className="btn out sm" onClick={copy}><Copy /> نسخ الدرس</button>
+      {msg && <span role="status" className="xs" style={{ color: 'var(--primary)' }}>{msg === 'ok' ? 'تم نسخ الدرس بنجاح' : 'تعذّر نسخ الدرس'}</span>}
+    </div>
+    <nav className="pn">{prev ? <Link to={`/lesson/${subjectId}/${prev.id}`} className="btn sec">{story ? 'القصة السابقة' : 'الدرس السابق'}</Link> : <span />}{next ? <Link to={`/lesson/${subjectId}/${next.id}`} className="btn">{story ? 'القصة التالية' : 'الدرس التالي'}</Link> : <span />}</nav>
+    <section className="card lesson-meta">
+      <div className="row"><span className="badge">{l.level}</span>{STATUSES.map(x => <button key={x} className={'chip' + (x === st ? ' on' : '')} onClick={() => setPrefs(p => ({ ...p, status: { ...p.status, [key]: x } }))}>{x}</button>)}</div>
+    </section>
     <section className="card" style={{ marginTop: '1.5rem' }}><h2 className="h2 row"><NotebookPen style={{ width: '1.2rem', color: 'var(--gold)' }} /> ملاحظاتي</h2><p className="xs muted" style={{ marginTop: '.25rem' }}>خاصة بالمعلم ولا تظهر للطالب، وتُحفظ على هذا الجهاز.</p>
       <textarea className="inp" style={{ marginTop: '.75rem' }} rows={5} placeholder="اكتب ملاحظاتك على الدرس…" value={prefs.notes[key] ?? ''} onChange={e => setPrefs(p => ({ ...p, notes: { ...p.notes, [key]: e.target.value } }))} /></section>
     <section className="card" style={{ marginTop: '1rem' }}><h2 className="h2 row"><UserRound style={{ width: '1.2rem', color: 'var(--gold)' }} /> متابعة الطالب</h2>
@@ -65,6 +69,5 @@ export default function Lesson() {
         <label className="field" style={{ gridColumn: '1/-1' }}><span>درجة الفهم: {stu.understanding} / 5</span><input type="range" min={1} max={5} value={stu.understanding} style={{ accentColor: 'var(--gold)' }} onChange={e => setStu({ understanding: Number(e.target.value) })} /></label>
         <label className="field" style={{ gridColumn: '1/-1' }}><span>ملاحظات المعلم على الطالب</span><textarea className="inp" rows={3} value={stu.notes} onChange={e => setStu({ notes: e.target.value })} /></label>
       </div></section>
-    <nav className="pn">{prev ? <Link to={`/lesson/${subjectId}/${prev.id}`} className="btn sec">{story ? 'القصة السابقة' : 'الدرس السابق'}</Link> : <span />}{next ? <Link to={`/lesson/${subjectId}/${next.id}`} className="btn">{story ? 'القصة التالية' : 'الدرس التالي'}</Link> : <span />}</nav>
   </Shell>
 }
