@@ -44,6 +44,8 @@ export default function Lesson() {
     : grp
       ? [{ label: 'الرئيسية', to: '/' }, { label: s.title, to: `/subject/${subjectId}` }, { label: grp.title }, { label: l.title }]
       : [{ label: 'الرئيسية', to: '/' }, { label: s.title, to: `/subject/${subjectId}` }, { label: l.title }]
+  // never show the same name twice in a row (e.g. section "الوضوء" > lesson "الوضوء")
+  for (let i = crumbs.length - 1; i > 0; i--) if (crumbs[i].label === crumbs[i - 1].label) crumbs.splice(i, 1)
   const scale = (d) => setPrefs(p => ({ ...p, fontScale: Math.min(1.6, Math.max(.85, +(p.fontScale + d).toFixed(2))) }))
   return <Shell>
     <Crumbs items={crumbs} />
