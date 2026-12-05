@@ -76,7 +76,10 @@ export const lessonStatus = (l) => { const c = realChars(l); return c === 0 ? 'Ø
 const Ctx = createContext(null)
 export function StoreProvider({ children }) {
   const [st, setSt] = useState(load)
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(st)) } catch { } }, [st])
+  useEffect(() => {
+    const id = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(st)) } catch { } }, 350)
+    return () => clearTimeout(id)
+  }, [st])
   const setPrefs = useCallback(f => setSt(t => ({ ...t, prefs: f(t.prefs) })), [])
   const setOverrides = useCallback(f => setSt(t => ({ ...t, overrides: f(t.overrides) })), [])
   const setPlanner = useCallback(f => setSt(t => ({ ...t, planner: f(t.planner) })), [])

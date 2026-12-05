@@ -1,12 +1,13 @@
 import { Link, useParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { Minus, Plus, Star, Copy, BookOpenCheck, NotebookPen, UserRound } from 'lucide-react'
+import { Minus, Plus, Star, Copy, BookOpenCheck, NotebookPen, UserRound, Image as ImageIcon } from 'lucide-react'
 import { Shell, Crumbs, Back, Switch, copyText, NotFound } from '../ui'
 import { useBook, lessonKey, STORIES, LEVELS, getSections, loadSubjectContent } from '../store'
+import { saveLessonImage } from '../lib/lessonImage'
 const STATUSES = ['جديد', 'قيد الشرح', 'تم الشرح', 'يحتاج مراجعة']
 const blankStudent = { studentName: '', level: '', taught: false, understanding: 3, needsReview: false, notes: '' }
 export default function Lesson() {
-  const { subjectId, lessonId } = useParams(); const { subjects, prefs, setPrefs, toggleFavorite } = useBook(); const [msg, setMsg] = useState('')
+  const { subjectId, lessonId } = useParams(); const { subjects, prefs, setPrefs, toggleFavorite } = useBook(); const [msg, setMsg] = useState(''), [imgMsg, setImgMsg] = useState(''), [imgBusy, setImgBusy] = useState(false)
   const s = subjects.find(x => x.id === subjectId), l = s?.lessons.find(x => x.id === lessonId)
   useEffect(() => { if (s && l) setPrefs(p => ({ ...p, lastLesson: { subjectId, lessonId, title: `${s.title} > ${l.title}` } })) }, [subjectId, lessonId, s?.title, l?.title])
   const [lz, setLz] = useState(null), [lzErr, setLzErr] = useState(false)
@@ -29,6 +30,15 @@ export default function Lesson() {
   const back = story?.prophetId ? { to: `/prophets/${story.prophetId}`, label: 'قصص النبي' } : story ? { to: `/stories/${story.category}`, label: 'قصص القسم' } : grp ? { to: `/subject/${subjectId}?group=${grp.id}`, label: grp.title } : { to: `/subject/${subjectId}`, label: s.title }
   const setStu = (v) => setPrefs(p => ({ ...p, students: { ...p.students, [key]: { ...stu, ...v } } }))
   const copy = async () => { const out = [`كتاب أكاديمية نور الدين — ${s.title}`, `الدرس ${idx + 1}: ${l.title}`]; for (const x of secs) { out.push('', x.label); for (const p of x.paragraphs) if (p.trim()) out.push(p) } const ok = await copyText(out.join('\n')); setMsg(ok ? 'ok' : 'err'); setTimeout(() => setMsg(''), 2500) }
+  const saveImg = async () => {
+    if (!secs.length || imgBusy) return
+    setImgBusy(true); setImgMsg('')
+    try {
+      const r = await saveLessonImage({ subject: s.title, title: l.title, index: idx + 1, sections: secs })
+      setImgMsg(r.shared ? 'تم تجهيز الصورة للمشاركة' : r.pages > 1 ? `تم حفظ ${r.pages} صور` : 'تم حفظ الصورة')
+    } catch { setImgMsg('تعذّر إنشاء الصورة') }
+    setImgBusy(false); setTimeout(() => setImgMsg(''), 3500)
+  }
   const crumbs = story
     ? [{ label: 'الرئيسية', to: '/' }, { label: 'القصص الإسلامية', to: '/subject/stories' }, { label: back.label, to: back.to }, { label: l.title }]
     : grp
@@ -49,7 +59,10 @@ export default function Lesson() {
       <p className="xs muted">{s.title} — الدرس {idx + 1}</p>
       <h1 className="h1 lesson-title">{l.title}</h1>
     </header>
-    <nav className="pn nav-top">{prev ? <Link to={`/lesson/${subjectId}/${prev.id}`} className="btn sec">{story ? 'القصة السابقة' : 'الدرس السابق'}</Link> : <span />}{next ? <Link to={`/lesson/${subjectId}/${next.id}`} className="btn">{story ? 'القصة التالية' : 'الدرس التالي'}</Link> : <span />}</nav>
+    <nav className="pn pn3 nav-top">{prev ? <Link to={`/lesson/${subjectId}/${prev.id}`} className="btn sec">{story ? 'القصة السابقة' : 'الدرس السابق'}</Link> : <span />}
+      <button type="button" className="btn out imgbtn" onClick={saveImg} disabled={imgBusy || !secs.length}><ImageIcon /> {imgBusy ? 'جارٍ التجهيز…' : 'حفظ الدرس كصورة'}</button>
+      {next ? <Link to={`/lesson/${subjectId}/${next.id}`} className="btn">{story ? 'القصة التالية' : 'الدرس التالي'}</Link> : <span />}</nav>
+    {imgMsg && <p role="status" className="xs" style={{ color: 'var(--primary)', marginTop: '.35rem' }}>{imgMsg}</p>}
     <div className={'stack' + (prefs.readingMode ? ' read' : '')} style={{ marginTop: '1.25rem', fontSize: `${prefs.fontScale}rem` }}>
       {!lz && <p className="sm muted">{lzErr ? 'تعذّر تحميل الدرس. تأكد من الاتصال ثم أعد المحاولة.' : 'جارٍ تحميل الدرس…'}</p>}
       {secs.map(sec => <section key={sec.label} className="sec"><h2><BookOpenCheck />{sec.label}</h2><div className="stack2">{sec.paragraphs.map((p, i) => <p key={i} className={p.includes('﴿') ? 'ayah' : ''}>{p || '—'}</p>)}</div></section>)}
@@ -59,7 +72,9 @@ export default function Lesson() {
       <button className="btn out sm" onClick={copy}><Copy /> نسخ الدرس</button>
       {msg && <span role="status" className="xs" style={{ color: 'var(--primary)' }}>{msg === 'ok' ? 'تم نسخ الدرس بنجاح' : 'تعذّر نسخ الدرس'}</span>}
     </div>
-    <nav className="pn">{prev ? <Link to={`/lesson/${subjectId}/${prev.id}`} className="btn sec">{story ? 'القصة السابقة' : 'الدرس السابق'}</Link> : <span />}{next ? <Link to={`/lesson/${subjectId}/${next.id}`} className="btn">{story ? 'القصة التالية' : 'الدرس التالي'}</Link> : <span />}</nav>
+    <nav className="pn pn3">{prev ? <Link to={`/lesson/${subjectId}/${prev.id}`} className="btn sec">{story ? 'القصة السابقة' : 'الدرس السابق'}</Link> : <span />}
+      <button type="button" className="btn out imgbtn" onClick={saveImg} disabled={imgBusy || !secs.length}><ImageIcon /> {imgBusy ? 'جارٍ التجهيز…' : 'حفظ الدرس كصورة'}</button>
+      {next ? <Link to={`/lesson/${subjectId}/${next.id}`} className="btn">{story ? 'القصة التالية' : 'الدرس التالي'}</Link> : <span />}</nav>
     <section className="card lesson-meta">
       <div className="row"><span className="badge">{l.level}</span>{STATUSES.map(x => <button key={x} className={'chip' + (x === st ? ' on' : '')} onClick={() => setPrefs(p => ({ ...p, status: { ...p.status, [key]: x } }))}>{x}</button>)}</div>
     </section>

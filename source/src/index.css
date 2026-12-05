@@ -221,3 +221,17 @@ html[data-theme=dark] .pcard b,html[data-theme=dark] .scard.flat b{color:var(--p
 .lesson-tools{justify-content:center;margin-top:1rem;gap:.75rem}
 .lesson-meta{margin-top:1rem;display:flex;justify-content:center}
 .lesson-meta .row{justify-content:center}
+
+/* smaller lesson prev/next + save-as-image button */
+.pn .btn{font-size:.8rem;padding:.4rem .8rem;border-radius:.8rem}
+.pn .imgbtn{font-size:.78rem;padding:.4rem .8rem;gap:.3rem}
+.pn .imgbtn svg{width:.95rem;height:.95rem}
+.pn3{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem}
+.pn3>*:nth-child(1){justify-self:start}
+.pn3>*:nth-child(3){justify-self:end}
+.pn3 .imgbtn{justify-self:center;white-space:nowrap}
+@media(max-width:420px){.pn .btn{font-size:.72rem;padding:.35rem .6rem}.pn .imgbtn{font-size:.72rem}}
+/* perf: sections no longer force a backdrop blur pass */
+.card,.sec{backdrop-filter:none}
+html[data-theme=glass] .sec{backdrop-filter:none}
+html[data-theme=glass] .card{backdrop-filter:blur(10px) saturate(1.2)}
