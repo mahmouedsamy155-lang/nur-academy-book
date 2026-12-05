@@ -29,9 +29,14 @@ export default function Lesson() {
   const back = story?.prophetId ? { to: `/prophets/${story.prophetId}`, label: 'قصص النبي' } : story ? { to: `/stories/${story.category}`, label: 'قصص القسم' } : grp ? { to: `/subject/${subjectId}?group=${grp.id}`, label: grp.title } : { to: `/subject/${subjectId}`, label: s.title }
   const setStu = (v) => setPrefs(p => ({ ...p, students: { ...p.students, [key]: { ...stu, ...v } } }))
   const copy = async () => { const out = [`كتاب أكاديمية نور الدين — ${s.title}`, `الدرس ${idx + 1}: ${l.title}`]; for (const x of secs) { out.push('', x.label); for (const p of x.paragraphs) if (p.trim()) out.push(p) } const ok = await copyText(out.join('\n')); setMsg(ok ? 'ok' : 'err'); setTimeout(() => setMsg(''), 2500) }
+  const crumbs = story
+    ? [{ label: 'الرئيسية', to: '/' }, { label: 'القصص الإسلامية', to: '/subject/stories' }, { label: back.label, to: back.to }, { label: l.title }]
+    : grp
+      ? [{ label: 'الرئيسية', to: '/' }, { label: s.title, to: `/subject/${subjectId}` }, { label: grp.title }, { label: l.title }]
+      : [{ label: 'الرئيسية', to: '/' }, { label: s.title, to: `/subject/${subjectId}` }, { label: l.title }]
   const scale = (d) => setPrefs(p => ({ ...p, fontScale: Math.min(1.6, Math.max(.85, +(p.fontScale + d).toFixed(2))) }))
   return <Shell>
-    <Crumbs items={[{ label: 'الرئيسية', to: '/' }, ...(story ? [] : [{ label: s.title, to: grp ? `/subject/${subjectId}` : undefined }]), { label: back.label, to: grp ? undefined : back.to }, { label: l.title }]} />
+    <Crumbs items={crumbs} />
     <div className="row between" style={{ marginTop: '.75rem' }}>
       <Back to={back.to}>{back.label}</Back>
       <div className="row" style={{ gap: '.15rem' }}>
